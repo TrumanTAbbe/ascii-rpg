@@ -1,0 +1,6 @@
+exer01 --   A simple exercise that makes a char 2d array and prints it.
+
+exer02 --   A tilemap is generated using a simple neighborhood-based procedural 
+            generation. Currently, the probabilistic weights are calculated
+            while laying down a batch of tiles. But, this should be changed should
+            be changed so that the weights are calculated from an initial snapshot.

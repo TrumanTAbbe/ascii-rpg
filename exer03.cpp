@@ -9,11 +9,8 @@
 #include <vector>
 #include <fstream>
 
-// Every tile in the tilemap has layers. These are saved as private variables, 
-// and the layers are first generated as separate arrays.
-// The first layer is an elevation layer. We will generate this using 
-// Gaussian Random Fields (GRF). There is a covariance function that returns a 
-// a 400 by 400 matrix. 
+// The tilemap has layers. The first layer is an elevation layer. We will 
+// generate this using Gaussian Random Fields (GRF). 
 
 const std::array<char, 5> charDictionary = {
  //   0,   1,   2,   3,   4

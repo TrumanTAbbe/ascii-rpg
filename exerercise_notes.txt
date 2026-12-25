@@ -4,3 +4,10 @@ exer02 --   A tilemap is generated using a simple neighborhood-based procedural
             generation. Currently, the probabilistic weights are calculated
             while laying down a batch of tiles. But, this should be changed should
             be changed so that the weights are calculated from an initial snapshot.
+
+exer03 --   An elevation map is generated using Gaussian Random Fields (GRF). 3 
+            figures are generated using different correlation lengths. Vector arrays
+            with dynamic memory allocation are used for the 400 by 400 covariance and 
+            Chelosky matrices. The elevation map is leveled so that the minimum elevation
+            is 0. Currently, there are global variables that are passed into functions 
+            which is redundant. 

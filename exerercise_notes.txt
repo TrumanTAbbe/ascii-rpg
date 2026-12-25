@@ -8,6 +8,8 @@ exer02 --   A tilemap is generated using a simple neighborhood-based procedural
 exer03 --   An elevation map is generated using Gaussian Random Fields (GRF). 3 
             figures are generated using different correlation lengths. Vector arrays
             with dynamic memory allocation are used for the 400 by 400 covariance and 
-            Chelosky matrices. The elevation map is leveled so that the minimum elevation
-            is 0. Currently, there are global variables that are passed into functions 
-            which is redundant. 
+            Cholesky matrices. When computing the diagonal elements of the Cholesky factor,
+            there was some numerical instability, and I fixed the problem by adding a 
+            small weight to the diagonal elements. The elevation map is leveled so that 
+            the minimum elevation is 0. Currently, there are global variables that are 
+            passed into functions which is redundant. 

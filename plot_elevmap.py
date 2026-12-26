@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-elevation_map = np.loadtxt("exer03_out03.csv", delimiter=",")
+elevation_map = np.loadtxt("exer04_elevmap03.csv", delimiter=",")
 
 print(elevation_map.shape)
 print(elevation_map)
@@ -23,10 +23,10 @@ surface = ax.plot_surface(
 ax.set_xlabel("X")
 ax.set_ylabel("Y")
 ax.set_zlabel("Elevation")
-ax.set_title("exer03_fig03 (mu=3000, sigma=3000, L=0.5)")
+ax.set_title("exer04_fig03 (mu=3000, sigma=3000, L=3)")
 
 fig.colorbar(surface, ax=ax, label="Elevation", shrink=0.6)
 
-plt.savefig("exer03_fig03.png", dpi=300, bbox_inches="tight")
+plt.savefig("exer04_fig03.png", dpi=300, bbox_inches="tight")
 
 plt.show()

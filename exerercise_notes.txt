@@ -13,3 +13,10 @@ exer03 --   An elevation map is generated using Gaussian Random Fields (GRF). 3
             small weight to the diagonal elements. The elevation map is leveled so that 
             the minimum elevation is 0. Currently, there are global variables that are 
             passed into functions which is redundant. 
+
+exer04 --   Taking the GRF algorithm from exer03, I will first set the correlation length L
+            to 3 try to get something realistic for a game before tuning further. I found 
+            that mu=3000, sigma=3000, L=3 generates good, mountainous terrain. In this exercise, 
+            I plan to first make the grid size customizable, and then in a subsequent exercise I 
+            will adjust the variance in the covariance function for less consistent terrain 
+	    features.

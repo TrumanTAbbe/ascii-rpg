@@ -19,4 +19,6 @@ exer04 --   Taking the GRF algorithm from exer03, I will first set the correlati
             that mu=3000, sigma=3000, L=3 generates good, mountainous terrain. In this exercise, 
             I plan to first make the grid size customizable, and then in a subsequent exercise I 
             will adjust the variance in the covariance function for less consistent terrain 
-	    features.
+	        features. I successfully made the grid size modular and tried to make a 100 by 100 
+            terrain map, but the generation was taking too long. The 50 by 50 map took about
+            30 seconds to generate.

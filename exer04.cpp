@@ -21,13 +21,14 @@
 // Third, I will return to L=3 and sigma=3000 and generate two more elevMaps
 // (exer04_elevmap03.csv, exer04_elevmap04.csv)
 
-const std::string csvFilename = "exer04_elevmap04.csv";
+const std::string csvFilename = "exer04_elevmap08.csv";
 
 const std::array<char, 5> charDictionary = {
  //   0,   1,   2,   3,   4
     'Q', '.', 'f', 'h', 'M'
 };
 
+// const int size_in = 30; // width and length of the elevation map square
 const double mu = 3000; // mean elevation
 const double sigma = 3000; // standard deviation
 const double L = 3; // correlation length
@@ -46,17 +47,18 @@ double getCovariance(std::pair<int, int> loc_i, std::pair<int, int> loc_j, doubl
     return K;
 }
 
-std::vector<std::vector<double>> getCovarianceMatrix(double sigma, double L){
-    std::vector<std::vector<double>> covarianceMatrix(400, std::vector<double>(400, 0.0));
+std::vector<std::vector<double>> getCovarianceMatrix(int size, double sigma, double L){ // size is size_in
+    int total = size * size;
+    std::vector<std::vector<double>> covarianceMatrix(total, std::vector<double>(total, 0.0));
     std::pair<int, int> loc1;
     std::pair<int, int> loc2;
-    for (int r1 = 0; r1 < 20; r1++){
-        for (int c1 = 0; c1 < 20; c1++){
+    for (int r1 = 0; r1 < size; r1++){
+        for (int c1 = 0; c1 < size; c1++){
             loc1 = std::make_pair(r1, c1);
-            for (int r2 = 0; r2 < 20; r2++){
-                for (int c2 = 0; c2 < 20; c2++){
+            for (int r2 = 0; r2 < size; r2++){
+                for (int c2 = 0; c2 < size; c2++){
                     loc2 = std::make_pair(r2, c2);
-                    covarianceMatrix[r1 * 20 + c1][r2 * 20 + c2] = getCovariance(loc1, loc2, sigma, L);
+                    covarianceMatrix[r1 * size + c1][r2 * size + c2] = getCovariance(loc1, loc2, sigma, L);
                 }
             }
         }
@@ -65,8 +67,9 @@ std::vector<std::vector<double>> getCovarianceMatrix(double sigma, double L){
 }
 
 std::vector<std::vector<double>> getCovarianceMatrixAdjusted(const std::vector<std::vector<double>>& covarianceMatrix, double eps){
+    int total = covarianceMatrix.size();
     std::vector<std::vector<double>> covarianceMatrixAdjusted = covarianceMatrix;
-    for (int r = 0; r < 400; r++){
+    for (int r = 0; r < total; r++){
         covarianceMatrixAdjusted[r][r] = covarianceMatrix[r][r] + eps;
     
     }
@@ -74,9 +77,10 @@ std::vector<std::vector<double>> getCovarianceMatrixAdjusted(const std::vector<s
 }
 
 std::vector<std::vector<double>> getCholeskyFactor(const std::vector<std::vector<double>>& covarianceMatrix){
-    std::vector<std::vector<double>> choleskyFactor(400, std::vector<double>(400, 0.0));
+    int total = covarianceMatrix.size(); // this is size_in * size_in
+    std::vector<std::vector<double>> choleskyFactor(total, std::vector<double>(total, 0.0));
     double sum1 = 0.0, sum2 = 0.0;
-    for (int j = 0; j < 400; j++){
+    for (int j = 0; j < total; j++){
         for (int k1 = 0; k1 < j; k1++){
             sum1 = sum1 + choleskyFactor[j][k1] * choleskyFactor[j][k1];
         }
@@ -87,7 +91,7 @@ std::vector<std::vector<double>> getCholeskyFactor(const std::vector<std::vector
         //}
         choleskyFactor[j][j] = std::sqrt(covarianceMatrix[j][j] - sum1); 
         sum1 = 0.0;
-        for (int i = 0; i < 400; i++){
+        for (int i = 0; i < total; i++){
             if(i > j){
                 for (int k2 = 0; k2 < j; k2++){
                     sum2 = sum2 + choleskyFactor[i][k2] * choleskyFactor[j][k2];
@@ -104,22 +108,24 @@ std::vector<std::vector<double>> getCholeskyFactor(const std::vector<std::vector
 }
 
 // Vector of 400 independent standard normal random variables
-std::array<double, 400> getZ(){
-    std::array<double, 400> Z{};
+std::vector<double> getZ(int size){ // this should be size_in
+    int total = size*size;
+    std::vector<double> Z(total);
     std::random_device rd;
     std::mt19937 gen(rd());
     std::normal_distribution<double> distribution(0.0, 1.0); // (mean, standard deviation)
-    for (int i = 0; i < 400; i++){
+    for (int i = 0; i < total; i++){
         Z[i] = distribution(gen); 
     }
     return Z;
 }
 
-std::array<double, 400> getX(double mu, const std::vector<std::vector<double>>& choleskyFactor, std::array<double, 400> Z){
-    std::array<double, 400> X{};
+std::vector<double> getX(double mu, const std::vector<std::vector<double>>& choleskyFactor, std::vector<double> Z){
+    int total = choleskyFactor.size();
+    std::vector<double> X(total);
     double sum = 0;
-    for (int i = 0; i < 400; i++){
-        for (int j = 0; j < 400; j++){
+    for (int i = 0; i < total; i++){
+        for (int j = 0; j < total; j++){
             sum = sum + choleskyFactor[i][j] * Z[j];
         }
         X[i] = mu + sum;
@@ -128,42 +134,46 @@ std::array<double, 400> getX(double mu, const std::vector<std::vector<double>>& 
     return X;
 }
 
-std::array<std::array<double, 20>, 20> getElevationMap(std::array<double, 400> X){
-    std::array<std::array<double, 20>, 20> elevationMap{};
-    for(int i = 0; i < 400; i++){
-        elevationMap[i / 20][i % 20] = X[i];
+std::vector<std::vector<double>> getElevationMap(std::vector<double> X){
+    int total = X.size();
+    int size = std::sqrt(total);
+    std::vector<std::vector<double>> elevationMap(size, std::vector<double>(size, 0.0));
+    for(int i = 0; i < total; i++){
+        elevationMap[i / size][i % size] = X[i];
     }
     return elevationMap;
 }
 
-std::array<std::array<double, 20>, 20> getLeveledElevationMap(std::array<std::array<double, 20>, 20> elevationMap){
-    std::array<std::array<double, 20>, 20> leveledElevationMap;
+std::vector<std::vector<double>> getLeveledElevationMap(std::vector<std::vector<double>> elevationMap){
+    int size = elevationMap.size();
+    std::vector<std::vector<double>> leveledElevationMap(size, std::vector<double>(size, 0.0));
     double minimumElevation = elevationMap[0][0];
     double deltaE;
-    for (int r = 0; r < 20; r++){
-        for(int c = 0; c < 20; c++){
+    for (int r = 0; r < size; r++){
+        for(int c = 0; c < size; c++){
             if(minimumElevation > elevationMap[r][c]){
                 minimumElevation = elevationMap[r][c];
             }
         }
     }
     deltaE = 0 - minimumElevation;
-    for (int r = 0; r < 20; r++){
-        for(int c = 0; c < 20; c++){
+    for (int r = 0; r < size; r++){
+        for(int c = 0; c < size; c++){
             leveledElevationMap[r][c] = elevationMap[r][c] + deltaE;
         }
     }
     return leveledElevationMap;
 }
 
-void exportElevationMap(const std::array<std::array<double, 20>, 20>& elevationMap) {
+void exportElevationMap(const std::vector<std::vector<double>>& elevationMap) {
+    int size = elevationMap.size();
     std::ofstream outputFile(csvFilename);
 
-    for (int r = 0; r < 20; r++) {
-        for (int c = 0; c < 20; c++) {
+    for (int r = 0; r < size; r++) {
+        for (int c = 0; c < size; c++) {
             outputFile << elevationMap[r][c];
 
-            if (c < 19) {
+            if (c < size - 1) {
                 outputFile << ",";
             }
         }
@@ -173,9 +183,10 @@ void exportElevationMap(const std::array<std::array<double, 20>, 20>& elevationM
     outputFile.close();
 }
 
-void print2dDoubleArray(std::array<std::array<double, 20>, 20> array2D) {
-    for (int r = 0; r < 20; r++){
-        for (int c = 0; c < 20; c++){
+void print2dDoubleArray(std::vector<std::vector<double>> array2D) {
+    int size = array2D.size();
+    for (int r = 0; r < size; r++){
+        for (int c = 0; c < size; c++){
             std::cout << std::round(array2D[r][c]) << " ";
         }
         std::cout << "\n";
@@ -229,14 +240,15 @@ public:
 int main() {
     // Map gameMap;
     // gameMap.printTilemap();
-
-    std::vector<std::vector<double>> covarianceMatrix = getCovarianceMatrix(sigma, L);    
+    int size = 50;
+    int total = size * size;
+    std::vector<std::vector<double>> covarianceMatrix = getCovarianceMatrix(size, sigma, L);    
     std::vector<std::vector<double>> covarianceMatrixAdjusted = getCovarianceMatrixAdjusted(covarianceMatrix, 0.04);    
     std::vector<std::vector<double>> choleskyFactor = getCholeskyFactor(covarianceMatrixAdjusted);
-    std::array<double, 400> Z = getZ();
-    std::array<double, 400> X = getX(mu, choleskyFactor, Z);
-    std::array<std::array<double, 20>, 20> elevationMap = getElevationMap(X);
-    std::array<std::array<double, 20>, 20> leveledElevationMap = getLeveledElevationMap(elevationMap);
+    std::vector<double> Z = getZ(size);
+    std::vector<double> X = getX(mu, choleskyFactor, Z);
+    std::vector<std::vector<double>> elevationMap = getElevationMap(X);
+    std::vector<std::vector<double>> leveledElevationMap = getLeveledElevationMap(elevationMap);
     print2dDoubleArray(leveledElevationMap);
     exportElevationMap(leveledElevationMap);
 
